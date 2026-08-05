@@ -1,0 +1,298 @@
+@prefix ex: <https://example.org/worlds-ontology-ecosystem/day3/university-course/revised#> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/worlds-ontology-ecosystem/day3/university-course/revised>
+    a owl:Ontology ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    rdfs:label "University Course Ontology (Revised)"@en ;
+    rdfs:comment "Revision of generated-ontology.owl correcting the substantive problems recorded in evaluation-report.md, applying the Day 1 material-entity-to-information strategy and the Day 2 definition and design-pattern guidance."@en .
+
+#################################################################
+# Classes
+#################################################################
+
+ex:Course
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000031 ;  # generically dependent continuant
+    rdfs:label "Course"@en ;
+    rdfs:comment "A generically dependent continuant that is about a designed program of instruction identified by a catalog code and title, offered by an academic department, and carrying a fixed number of credit hours. Distinct from any particular term's CourseOffering of it."@en .
+
+ex:GraduateCourse
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            ex:Course
+            [ a owl:Restriction ;
+              owl:onProperty ex:hasCourseLevel ;
+              owl:hasValue "Graduate" ]
+        )
+    ] ;
+    rdfs:label "GraduateCourse"@en ;
+    rdfs:comment "A course whose own catalog level is 'Graduate'. Equivalent To: Course and hasCourseLevel value \"Graduate\". Unlike the generated ontology's version, this is keyed to the course's own catalog-level designation, not to who happens to be teaching a given offering of it."@en .
+
+ex:Department
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000040 ;  # material entity
+    rdfs:label "Department"@en ;
+    rdfs:comment "A material entity that is an administrative and academic unit of a university, responsible for offering one or more courses."@en .
+
+ex:Person
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000040 ;  # material entity
+    rdfs:label "Person"@en ;
+    rdfs:comment "A material entity that is a human being associated with the university, whether as a student, instructor, or in another capacity."@en .
+
+ex:StudentRole
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000023 ;  # role
+    rdfs:label "StudentRole"@en ;
+    rdfs:comment "A role borne by a person while that person is registered to take a particular course offering, realized in that person's enrollment process."@en .
+
+ex:InstructorRole
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000023 ;  # role
+    rdfs:label "InstructorRole"@en ;
+    rdfs:comment "A role borne by a person while that person is responsible for delivering instruction in a particular course offering, realized in that offering."@en .
+
+ex:ProfessorRole
+    a owl:Class ;
+    rdfs:subClassOf ex:InstructorRole ;
+    rdfs:label "ProfessorRole"@en ;
+    rdfs:comment "An instructor role borne by a person who holds professorial academic rank while delivering instruction in a particular course offering."@en .
+
+ex:CourseOffering
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000015 ;  # process
+    rdfs:label "CourseOffering"@en ;
+    rdfs:comment "A process that is the teaching of a particular Course to a particular group of students during a particular academic term, with a person bearing an InstructorRole as participant."@en .
+
+ex:Enrollment
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000015 ;  # process
+    rdfs:label "Enrollment"@en ;
+    rdfs:comment "A process that is a particular student's registration to take a particular CourseOffering, with that student as participant bearing a StudentRole realized in this process."@en .
+
+ex:Grade
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000031 ;  # generically dependent continuant
+    rdfs:label "Grade"@en ;
+    rdfs:comment "A generically dependent continuant that is about a particular Enrollment and that specifies, using a letter or numeric value, the level of academic performance a student achieved in that enrollment."@en .
+
+#################################################################
+# Object properties (locally created ones only; "is about", "has participant",
+# "bearer of", and "realizes" are imported from bfo-core+.ttl and already carry
+# their own definitions there)
+#################################################################
+
+ex:offeringOf
+    a owl:ObjectProperty ;
+    rdfs:domain ex:CourseOffering ;
+    rdfs:range ex:Course ;
+    rdfs:label "offering of"@en ;
+    rdfs:comment "A relation that holds between a course offering and a course when the offering is a delivery, in a particular term, of that course's designed program of instruction."@en .
+
+ex:enrollmentIn
+    a owl:ObjectProperty ;
+    rdfs:domain ex:Enrollment ;
+    rdfs:range ex:CourseOffering ;
+    rdfs:label "enrollment in"@en ;
+    rdfs:comment "A relation that holds between an enrollment and a course offering when the enrollment is a particular student's registration to take that offering."@en .
+
+ex:offeredBy
+    a owl:ObjectProperty ;
+    rdfs:domain ex:Course ;
+    rdfs:range ex:Department ;
+    rdfs:label "offered by"@en ;
+    rdfs:comment "A relation that holds between a course and a department when the department is the academic unit responsible for that course's catalog design."@en .
+
+ex:hasPrerequisite
+    a owl:ObjectProperty ;
+    rdfs:domain ex:Course ;
+    rdfs:range ex:Course ;
+    rdfs:label "has prerequisite"@en ;
+    rdfs:comment "A relation that holds between two courses when the first requires that a student complete the second beforehand."@en .
+
+ex:taughtBy
+    a owl:ObjectProperty ;
+    rdfs:domain ex:CourseOffering ;
+    rdfs:range ex:Person ;
+    rdfs:label "taught by"@en ;
+    rdfs:comment "A shortcut relation that holds between a course offering and a person when that person bears the InstructorRole realized in that offering. Its intended longer path is: CourseOffering has_participant Person; Person bearer_of some InstructorRole; CourseOffering realizes that InstructorRole. This shortcut is asserted directly alongside the longer path in this ontology, not derived by a rule, so both must be kept consistent by hand -- documented here per the Day 2 worked-example convention for shortcut relations."@en .
+
+#################################################################
+# Data properties (locally created)
+#################################################################
+
+ex:hasCourseCode
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:Course ;
+    rdfs:range xsd:string ;
+    rdfs:label "has course code"@en ;
+    rdfs:comment "A relation that holds between a course and a string literal when that string is the course's catalog code, such as CS101."@en .
+
+ex:hasCourseTitle
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:Course ;
+    rdfs:range xsd:string ;
+    rdfs:label "has course title"@en ;
+    rdfs:comment "A relation that holds between a course and a string literal when that string is the course's catalog title."@en .
+
+ex:hasCredits
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:Course ;
+    rdfs:range xsd:integer ;
+    rdfs:label "has credits"@en ;
+    rdfs:comment "A relation that holds between a course and an integer literal when that integer is the number of credit hours the course is worth."@en .
+
+ex:hasCourseLevel
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:Course ;
+    rdfs:range xsd:string ;
+    rdfs:label "has course level"@en ;
+    rdfs:comment "A relation that holds between a course and a string literal ('Undergraduate' or 'Graduate') when that string is the catalog level assigned to the course by its department, independently of who teaches any particular offering of it."@en .
+
+ex:hasTerm
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:CourseOffering ;
+    rdfs:range xsd:string ;
+    rdfs:label "has term"@en ;
+    rdfs:comment "A relation that holds between a course offering and a string literal when that string identifies the academic term (e.g. 'Fall 2026') in which the offering occurs."@en .
+
+ex:hasGradeValue
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:Grade ;
+    rdfs:range xsd:string ;
+    rdfs:label "has grade value"@en ;
+    rdfs:comment "A relation that holds between a grade and a string literal when that string is the letter or numeric value the grade records."@en .
+
+ex:hasName
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:Department ;
+    rdfs:range xsd:string ;
+    rdfs:label "has name"@en ;
+    rdfs:comment "A relation that holds between a department and a string literal when that string is the department's name."@en .
+
+#################################################################
+# Individuals
+#################################################################
+
+ex:dept_cs
+    a owl:NamedIndividual , ex:Department ;
+    rdfs:label "dept_cs"@en ;
+    rdfs:comment "The Department of Computer Science, the academic unit offering all three courses in this ontology; the same particular department as generated-ontology.owl's dept_cs, unchanged by the revision."@en ;
+    ex:hasName "Computer Science" .
+
+ex:course_cs101
+    a owl:NamedIndividual , ex:Course ;
+    rdfs:label "course_cs101"@en ;
+    rdfs:comment "The catalog course CS101, Introduction to Programming; an undergraduate course, distinguished from course_cs501 by its catalog level and from course_offering_cs101_fall2026 by being the standing course design rather than one term's delivery of it."@en ;
+    ex:hasCourseCode "CS101" ;
+    ex:hasCourseTitle "Introduction to Programming" ;
+    ex:hasCredits "3"^^xsd:integer ;
+    ex:hasCourseLevel "Undergraduate" ;
+    ex:offeredBy ex:dept_cs .
+
+ex:course_cs501
+    a owl:NamedIndividual , ex:Course ;
+    rdfs:label "course_cs501"@en ;
+    rdfs:comment "The catalog course CS501, Advanced Algorithms; a graduate course requiring CS101 as a prerequisite, distinguished from course_cs101 by its own catalog level rather than by who teaches it."@en ;
+    ex:hasCourseCode "CS501" ;
+    ex:hasCourseTitle "Advanced Algorithms" ;
+    ex:hasCredits "3"^^xsd:integer ;
+    ex:hasCourseLevel "Graduate" ;
+    ex:offeredBy ex:dept_cs ;
+    ex:hasPrerequisite ex:course_cs101 .
+
+ex:course_cs150
+    a owl:NamedIndividual , ex:Course ;
+    rdfs:label "course_cs150"@en ;
+    rdfs:comment "The catalog course CS150, Introduction to Web Development; an undergraduate course added in the revision so that alex_kim's dual student/instructor involvement (see below) can be represented on two different courses, exactly as the disjointness error in generated-ontology.owl made impossible to represent correctly."@en ;
+    ex:hasCourseCode "CS150" ;
+    ex:hasCourseTitle "Introduction to Web Development" ;
+    ex:hasCredits "3"^^xsd:integer ;
+    ex:hasCourseLevel "Undergraduate" ;
+    ex:offeredBy ex:dept_cs .
+
+ex:dr_smith
+    a owl:NamedIndividual , ex:Person ;
+    rdfs:label "dr_smith"@en ;
+    rdfs:comment "The particular person who teaches both course_offering_cs101_fall2026 and course_offering_cs501_fall2026; the same particular person as generated-ontology.owl's dr_smith. No longer typed as a rigid 'Professor' class -- instead bears a ProfessorRole individual per offering taught."@en ;
+    bfo:BFO_0000196 ex:dr_smith_instructor_role_cs101 ;  # bearer of
+    bfo:BFO_0000196 ex:dr_smith_instructor_role_cs501 .
+
+ex:alex_kim
+    a owl:NamedIndividual , ex:Person ;
+    rdfs:label "alex_kim"@en ;
+    rdfs:comment "The same particular person as generated-ontology.owl's alex_kim: a person who is simultaneously enrolled as a student in course_offering_cs101_fall2026 and serving as the instructor of course_offering_cs150_fall2026. This dual involvement is exactly what made the original ontology inconsistent (Student and Instructor were asserted disjoint); representing student-ness and instructor-ness as roles rather than rigid types resolves that without changing the underlying fact being represented."@en ;
+    bfo:BFO_0000196 ex:alex_kim_instructor_role_cs150 ;  # bearer of
+    bfo:BFO_0000196 ex:alex_kim_student_role_cs101 .
+
+ex:dr_smith_instructor_role_cs101
+    a owl:NamedIndividual , ex:ProfessorRole ;
+    rdfs:label "dr_smith_instructor_role_cs101"@en ;
+    rdfs:comment "The particular instructor role Dr. Smith bears specifically with respect to course_offering_cs101_fall2026, realized in that offering."@en .
+
+ex:course_offering_cs101_fall2026
+    a owl:NamedIndividual , ex:CourseOffering ;
+    rdfs:label "course_offering_cs101_fall2026"@en ;
+    rdfs:comment "The Fall 2026 offering of course_cs101, taught by dr_smith, with alex_kim enrolled as a student. Corresponds to the single Course individual course_cs101 in generated-ontology.owl, which incorrectly merged this offering's term and instructor into the course itself."@en ;
+    ex:offeringOf ex:course_cs101 ;
+    ex:hasTerm "Fall 2026" ;
+    ex:taughtBy ex:dr_smith ;
+    bfo:BFO_0000057 ex:dr_smith ;
+    bfo:BFO_0000055 ex:dr_smith_instructor_role_cs101 .
+
+ex:dr_smith_instructor_role_cs501
+    a owl:NamedIndividual , ex:ProfessorRole ;
+    rdfs:label "dr_smith_instructor_role_cs501"@en ;
+    rdfs:comment "The particular instructor role Dr. Smith bears specifically with respect to course_offering_cs501_fall2026, realized in that offering. Modeled as a separate role individual from dr_smith_instructor_role_cs101, reflecting the simplifying choice made in this revision to treat each offering's instructor role as its own particular rather than reusing one role individual across terms or courses."@en .
+
+ex:course_offering_cs501_fall2026
+    a owl:NamedIndividual , ex:CourseOffering ;
+    rdfs:label "course_offering_cs501_fall2026"@en ;
+    rdfs:comment "The Fall 2026 offering of course_cs501, taught by dr_smith."@en ;
+    ex:offeringOf ex:course_cs501 ;
+    ex:hasTerm "Fall 2026" ;
+    ex:taughtBy ex:dr_smith ;
+    bfo:BFO_0000057 ex:dr_smith ;
+    bfo:BFO_0000055 ex:dr_smith_instructor_role_cs501 .
+
+ex:alex_kim_instructor_role_cs150
+    a owl:NamedIndividual , ex:InstructorRole ;
+    rdfs:label "alex_kim_instructor_role_cs150"@en ;
+    rdfs:comment "The particular instructor role alex_kim bears with respect to course_offering_cs150_fall2026. Deliberately typed as the plain InstructorRole, not ProfessorRole, since alex_kim is a graduate-student instructor of record, not a professor."@en .
+
+ex:course_offering_cs150_fall2026
+    a owl:NamedIndividual , ex:CourseOffering ;
+    rdfs:label "course_offering_cs150_fall2026"@en ;
+    rdfs:comment "The Fall 2026 offering of course_cs150, taught by alex_kim as instructor of record."@en ;
+    ex:offeringOf ex:course_cs150 ;
+    ex:hasTerm "Fall 2026" ;
+    ex:taughtBy ex:alex_kim ;
+    bfo:BFO_0000057 ex:alex_kim ;
+    bfo:BFO_0000055 ex:alex_kim_instructor_role_cs150 .
+
+ex:alex_kim_student_role_cs101
+    a owl:NamedIndividual , ex:StudentRole ;
+    rdfs:label "alex_kim_student_role_cs101"@en ;
+    rdfs:comment "The particular student role alex_kim bears with respect to her enrollment in course_offering_cs101_fall2026."@en .
+
+ex:enrollment_alex_kim_cs101
+    a owl:NamedIndividual , ex:Enrollment ;
+    rdfs:label "enrollment_alex_kim_cs101"@en ;
+    rdfs:comment "alex_kim's particular enrollment in course_offering_cs101_fall2026; the fact this ontology's Grade individual grade_alex_kim_cs101 is about, rather than being about the course itself as in generated-ontology.owl."@en ;
+    ex:enrollmentIn ex:course_offering_cs101_fall2026 ;
+    bfo:BFO_0000057 ex:alex_kim ;
+    bfo:BFO_0000055 ex:alex_kim_student_role_cs101 .
+
+ex:grade_alex_kim_cs101
+    a owl:NamedIndividual , ex:Grade ;
+    rdfs:label "grade_alex_kim_cs101"@en ;
+    rdfs:comment "The grade alex_kim received for her enrollment in course_offering_cs101_fall2026: the same letter value ('A') as generated-ontology.owl's course_cs101 hasGrade assertion, now correctly attached to her particular enrollment rather than to the course itself, so that a different student's grade in the same course does not have to overwrite this one."@en ;
+    bfo:DEMO_0000001 ex:enrollment_alex_kim_cs101 ;  # is about
+    ex:hasGradeValue "A" .

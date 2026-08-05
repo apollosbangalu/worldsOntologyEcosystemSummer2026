@@ -1,0 +1,187 @@
+@prefix : <https://example.org/worlds-ontology-ecosystem/day3/university-course/generated#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/worlds-ontology-ecosystem/day3/university-course/generated>
+    a owl:Ontology ;
+    rdfs:label "University Course Ontology"@en ;
+    rdfs:comment "An OWL ontology representing university courses, instructors, students, and grades."@en .
+
+#################################################################
+# Classes
+#################################################################
+
+:SchoolThing
+    a owl:Class ;
+    rdfs:comment "The top-level class for everything in the university course ontology."@en .
+
+:Department
+    a owl:Class ;
+    rdfs:subClassOf :SchoolThing ;
+    rdfs:comment "An academic unit of the university that offers courses."@en .
+
+:Course
+    a owl:Class ;
+    rdfs:subClassOf :SchoolThing ;
+    rdfs:comment "A course that a student can take at the university."@en .
+
+:GraduateCourse
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            :Course
+            [ a owl:Restriction ;
+              owl:onProperty :hasInstructor ;
+              owl:someValuesFrom :Professor ]
+        )
+    ] ;
+    rdfs:comment "A graduate-level course."@en .
+
+:Person
+    a owl:Class ;
+    rdfs:subClassOf :SchoolThing ;
+    rdfs:comment "A person involved with the university."@en .
+
+:Student
+    a owl:Class ;
+    rdfs:subClassOf :Person ;
+    owl:disjointWith :Instructor ;
+    rdfs:comment "A Student is a person who is a student at the university."@en .
+
+:Instructor
+    a owl:Class ;
+    rdfs:subClassOf :Person ;
+    rdfs:comment "A person who generally teaches courses."@en .
+
+:Teacher
+    a owl:Class ;
+    rdfs:subClassOf :Person ;
+    rdfs:comment "A person related to teaching."@en .
+
+:Professor
+    a owl:Class ;
+    rdfs:subClassOf :Instructor ;
+    rdfs:comment "A senior instructor."@en .
+
+:Grade
+    a owl:Class ;
+    rdfs:subClassOf :SchoolThing ;
+    rdfs:comment "Usually a letter or number that shows how well a student did."@en .
+
+#################################################################
+# Object properties
+#################################################################
+
+:hasInstructor
+    a owl:ObjectProperty ;
+    rdfs:domain :Course ;
+    rdfs:range :Person ;
+    rdfs:comment "Relates a course to the person who teaches it."@en .
+
+:involves
+    a owl:ObjectProperty ;
+    rdfs:domain :Course ;
+    rdfs:range :Person ;
+    rdfs:comment "Relates a course to a person connected to it."@en .
+
+:relatedTo
+    a owl:ObjectProperty ;
+    rdfs:comment "Relates any two things in the ontology that are connected in some way."@en .
+
+:hasPrerequisite
+    a owl:ObjectProperty ;
+    rdfs:domain :Course ;
+    rdfs:range :Course ;
+    rdfs:comment "Relates a course to another course that must be completed first."@en .
+
+#################################################################
+# Data properties
+#################################################################
+
+:hasCourseCode
+    a owl:DatatypeProperty ;
+    rdfs:domain :Course ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The course's catalog code, such as CS101."@en .
+
+:hasCourseTitle
+    a owl:DatatypeProperty ;
+    rdfs:domain :Course ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The course's title."@en .
+
+:hasCredits
+    a owl:DatatypeProperty ;
+    rdfs:domain :Course ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "The number of credit hours the course is worth."@en .
+
+:hasSemester
+    a owl:DatatypeProperty ;
+    rdfs:domain :Course ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The semester in which the course is offered, such as Fall 2026."@en .
+
+:hasGrade
+    a owl:DatatypeProperty ;
+    rdfs:domain :Course ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The grade received in the course."@en .
+
+:hasGradeValue
+    a owl:DatatypeProperty ;
+    rdfs:domain :Grade ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The letter or number value of a grade."@en .
+
+:hasName
+    a owl:DatatypeProperty ;
+    rdfs:domain :Department ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The name of the department."@en .
+
+:hasData
+    a owl:DatatypeProperty ;
+    rdfs:comment "Holds miscellaneous data about a thing in the ontology."@en .
+
+#################################################################
+# Individuals
+#################################################################
+
+:dept_cs
+    a owl:NamedIndividual , :Department ;
+    :hasName "Computer Science" .
+
+:dr_smith
+    a owl:NamedIndividual , :Professor ;
+    :hasData "Office hours Monday 2-4pm" .
+
+:alex_kim
+    a owl:NamedIndividual , :Student , :Instructor .
+
+:grade_A
+    a owl:NamedIndividual , :Grade ;
+    :hasGradeValue "A" .
+
+:course_cs101
+    a owl:NamedIndividual , :Course ;
+    :hasCourseCode "CS101" ;
+    :hasCourseTitle "Introduction to Programming" ;
+    :hasCredits "3"^^xsd:integer ;
+    :hasSemester "Fall 2026" ;
+    :hasInstructor :dr_smith ;
+    :involves :alex_kim ;
+    :hasGrade "A" ;
+    :relatedTo :dept_cs .
+
+:course_cs501
+    a owl:NamedIndividual , :Course ;
+    :hasCourseCode "CS501" ;
+    :hasCourseTitle "Advanced Algorithms" ;
+    :hasCredits "3"^^xsd:integer ;
+    :hasSemester "Fall 2026" ;
+    :hasInstructor :dr_smith ;
+    :hasPrerequisite :course_cs101 .
