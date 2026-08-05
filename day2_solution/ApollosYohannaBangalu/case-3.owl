@@ -1,0 +1,118 @@
+@prefix ex: <https://example.org/worlds-ontology-ecosystem/day2/case3#> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/worlds-ontology-ecosystem/day2/case3>
+    a owl:Ontology ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    rdfs:label "Day 2 Case 3: SOC titles mentioning Aerospace Engineer"@en ;
+    rdfs:comment "Design pattern and OWL encoding for Case 3: the three SOC_TITLE entries in soc_structure_definitions.xlsx that mention Aerospace Engineer, and their SOC Definitions."@en .
+
+#################################################################
+# Classes
+#################################################################
+
+ex:OccupationCategory
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000031 ;  # generically dependent continuant
+    rdfs:label "OccupationCategory"@en ;
+    rdfs:comment "A generically dependent continuant that represents a standardized occupational classification category defined by the U.S. Standard Occupational Classification (SOC) system."@en .
+
+ex:SOCBroadOccupationCategory
+    a owl:Class ;
+    rdfs:subClassOf ex:OccupationCategory ;
+    rdfs:label "SOCBroadOccupationCategory"@en ;
+    rdfs:comment "An occupation category whose SOC classification group level is 'Broad', aggregating one or more detailed occupations that share similar job duties."@en .
+
+ex:SOCDetailedOccupationCategory
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            ex:OccupationCategory
+            [ a owl:Restriction ;
+              owl:onProperty ex:hasSOCGroupLevel ;
+              owl:hasValue "Detailed" ]
+        )
+    ] ;
+    rdfs:label "SOCDetailedOccupationCategory"@en ;
+    rdfs:comment "An occupation category whose SOC classification group level is 'Detailed', the most granular level at which the SOC system distinguishes occupations. Equivalent To: OccupationCategory and hasSOCGroupLevel value \"Detailed\"."@en .
+
+#################################################################
+# Object properties (locally created)
+#################################################################
+
+ex:hasBroaderCategory
+    a owl:ObjectProperty ;
+    rdfs:domain ex:OccupationCategory ;
+    rdfs:range ex:OccupationCategory ;
+    rdfs:label "has broader category"@en ;
+    rdfs:comment "A relation that holds between two occupation categories when the first is classified, within the SOC hierarchy, as a narrower (more detailed) occupation nested under the second, broader occupation category."@en .
+
+#################################################################
+# Data properties (locally created)
+#################################################################
+
+ex:hasSOCCode
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:OccupationCategory ;
+    rdfs:range xsd:string ;
+    rdfs:label "has SOC code"@en ;
+    rdfs:comment "A relation that holds between an occupation category and a string literal when that string is the SOC code assigned to the category. (column 'SOC Code')"@en .
+
+ex:hasSOCTitle
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:OccupationCategory ;
+    rdfs:range xsd:string ;
+    rdfs:label "has SOC title"@en ;
+    rdfs:comment "A relation that holds between an occupation category and a string literal when that string is the official SOC title text of the category. (column 'SOC Title')"@en .
+
+ex:hasSOCGroupLevel
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:OccupationCategory ;
+    rdfs:range xsd:string ;
+    rdfs:label "has SOC group level"@en ;
+    rdfs:comment "A relation that holds between an occupation category and a string literal when that string names the classification granularity level ('Major', 'Minor', 'Broad', or 'Detailed') at which the SOC system defines the category. (column 'SOC Group')"@en .
+
+ex:hasSOCDefinitionText
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:OccupationCategory ;
+    rdfs:range xsd:string ;
+    rdfs:label "has SOC definition text"@en ;
+    rdfs:comment "A relation that holds between an occupation category and a string literal when that string is the descriptive definition text published by the U.S. Bureau of Labor Statistics for the category, where one has been published. (column 'SOC Definition'; not every category has a published value)"@en .
+
+#################################################################
+# Individuals
+#################################################################
+
+ex:aerospace_engineers_broad_17_2010
+    a owl:NamedIndividual , ex:SOCBroadOccupationCategory ;
+    rdfs:label "aerospace_engineers_broad_17_2010"@en ;
+    rdfs:comment "The SOC Broad occupation category coded 17-2010 and titled 'Aerospace Engineers', drawn from soc_structure_definitions.xlsx; distinguished from the same-titled Detailed category 17-2011 by its coarser (Broad) classification level and by having no published SOC definition text in the source."@en ;
+    ex:hasSOCCode "17-2010" ;
+    ex:hasSOCTitle "Aerospace Engineers" ;
+    ex:hasSOCGroupLevel "Broad" .
+    # No hasSOCDefinitionText is asserted: the source "SOC Definition" cell for this
+    # Broad-level row is empty, and no value is fabricated to fill it in.
+
+ex:aerospace_engineers_detailed_17_2011
+    a owl:NamedIndividual , ex:OccupationCategory ;
+    rdfs:label "aerospace_engineers_detailed_17_2011"@en ;
+    rdfs:comment "The SOC Detailed occupation category coded 17-2011 and titled 'Aerospace Engineers', nested under Broad category 17-2010; distinguished from that broader category by its finer (Detailed) classification level and by carrying a published SOC definition text. Its SOCDetailedOccupationCategory type is left for the reasoner to derive from hasSOCGroupLevel rather than asserted directly."@en ;
+    ex:hasSOCCode "17-2011" ;
+    ex:hasSOCTitle "Aerospace Engineers" ;
+    ex:hasSOCGroupLevel "Detailed" ;
+    ex:hasSOCDefinitionText "Perform engineering duties in designing, constructing, and testing aircraft, missiles, and spacecraft. May conduct basic and applied research to evaluate adaptability of materials and equipment to aircraft design and manufacture. May recommend improvements in testing equipment and techniques." ;
+    ex:hasBroaderCategory ex:aerospace_engineers_broad_17_2010 .
+
+ex:aerospace_eng_tech_detailed_17_3021
+    a owl:NamedIndividual , ex:OccupationCategory ;
+    rdfs:label "aerospace_eng_tech_detailed_17_3021"@en ;
+    rdfs:comment "The SOC Detailed occupation category coded 17-3021 and titled 'Aerospace Engineering and Operations Technologists and Technicians', a distinct occupation from the two Aerospace Engineers categories, distinguished by its own SOC code, title, and definition text describing technician-level rather than engineering-level duties. Its broader group (17-3020, Engineering Technologists and Technicians, Except Drafters) is not one of the three case rows, so no hasBroaderCategory edge is asserted for it here."@en ;
+    ex:hasSOCCode "17-3021" ;
+    ex:hasSOCTitle "Aerospace Engineering and Operations Technologists and Technicians" ;
+    ex:hasSOCGroupLevel "Detailed" ;
+    ex:hasSOCDefinitionText "Operate, install, adjust, and maintain integrated computer/communications systems, consoles, simulators, and other data acquisition, test, and measurement instruments and equipment, which are used to launch, track, position, and evaluate air and space vehicles. May record and interpret test data." .

@@ -1,0 +1,128 @@
+@prefix ex: <https://example.org/worlds-ontology-ecosystem/day2/case1#> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/worlds-ontology-ecosystem/day2/case1>
+    a owl:Ontology ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    rdfs:label "Day 2 Case 1: Airbus A320 Neo model specification"@en ;
+    rdfs:comment "Design pattern and OWL encoding for Case 1: the Airbus A320 Neo row (columns C-G, R-S, AB) of aircraft_data.xlsx."@en .
+
+#################################################################
+# Classes
+#################################################################
+
+ex:AircraftModelSpecification
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000031 ;  # generically dependent continuant
+    rdfs:label "AircraftModelSpecification"@en ;
+    rdfs:comment "A generically dependent continuant that is about a particular manufacturer-designated aircraft model and that records the standardized specification values published for that model by the aircraft manufacturer or a civil aviation authority."@en .
+
+ex:AircraftModel
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000031 ;  # generically dependent continuant
+    rdfs:label "AircraftModel"@en ;
+    rdfs:comment "A generically dependent continuant that represents a standardized manufacturer-and-model aircraft design and that carries the physical and configuration characteristics common to every aircraft built to that design, independently of any single airframe."@en .
+
+ex:FixedWingAircraftModel
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            ex:AircraftModel
+            [ a owl:Restriction ;
+              owl:onProperty ex:hasAircraftClass ;
+              owl:hasValue "Fixed-wing" ]
+        )
+    ] ;
+    rdfs:label "FixedWingAircraftModel"@en ;
+    rdfs:comment "An aircraft model whose designated aircraft class value is 'Fixed-wing', distinguishing it from rotary-wing, tiltrotor, amphibian, and gyrocopter model designations. Equivalent To: AircraftModel and hasAircraftClass value \"Fixed-wing\"."@en .
+
+#################################################################
+# Data properties (all locally created; column mapping noted per FAA data dictionary)
+#################################################################
+
+ex:hasManufacturer
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:AircraftModel ;
+    rdfs:range xsd:string ;
+    rdfs:label "has manufacturer"@en ;
+    rdfs:comment "A relation that holds between an aircraft model and a string literal when that string is the name of the manufacturer that designed and produced aircraft of that model, as designated by the U.S. Federal Aviation Administration. (aircraft_data.xlsx column C, Manufacturer)"@en .
+
+ex:hasFAAModelName
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:AircraftModel ;
+    rdfs:range xsd:string ;
+    rdfs:label "has FAA model name"@en ;
+    rdfs:comment "A relation that holds between an aircraft model and a string literal when that string is the aircraft model name assigned to that model by the FAA. (column D, Model_FAA)"@en .
+
+ex:hasBADAModelName
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:AircraftModel ;
+    rdfs:range xsd:string ;
+    rdfs:label "has BADA model name"@en ;
+    rdfs:comment "A relation that holds between an aircraft model and a string literal when that string is the aircraft model name assigned to that model in Eurocontrol's Base of Aircraft Data (BADA) database. (column E, Model_BADA)"@en .
+
+ex:hasEngineClass
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:AircraftModel ;
+    rdfs:range xsd:string ;
+    rdfs:label "has engine class"@en ;
+    rdfs:comment "A relation that holds between an aircraft model and a string literal when that string identifies the class of engine (e.g. Jet, Turboprop, Piston) fitted to aircraft of that model. (column F, Physical_Class_Engine)"@en .
+
+ex:hasEngineCount
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:AircraftModel ;
+    rdfs:range xsd:integer ;
+    rdfs:label "has engine count"@en ;
+    rdfs:comment "A relation that holds between an aircraft model and an integer literal when that integer is the number of engines fitted to aircraft of that model. (column G, Num_Engines)"@en .
+
+ex:hasLengthFt
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:AircraftModel ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "has length in feet"@en ;
+    rdfs:comment "A relation that holds between an aircraft model and a decimal literal when that decimal is the overall airframe length, in feet, specified for that model. (column R, Length_ft)"@en .
+
+ex:hasTailHeightFt
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:AircraftModel ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "has tail height in feet"@en ;
+    rdfs:comment "A relation that holds between an aircraft model and a decimal literal when that decimal is the tail height at operating empty weight, in feet, specified for that model. (column S, Tail_Height_at_OEW_ft)"@en .
+
+ex:hasAircraftClass
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:AircraftModel ;
+    rdfs:range xsd:string ;
+    rdfs:label "has aircraft class"@en ;
+    rdfs:comment "A relation that holds between an aircraft model and a string literal when that string is the FAA aircraft class (e.g. Fixed-wing, Helicopter) assigned to that model. (column AB, Class)"@en .
+
+#################################################################
+# Individuals
+# Note: the object property connecting the two individuals below, "is about"
+# (bfo:DEMO_0000001), is imported from bfo-core+.ttl, not locally created,
+# and already carries its own definition there -- no new definition is added for it here.
+#################################################################
+
+ex:airbus_a320neo_spec
+    a owl:NamedIndividual , ex:AircraftModelSpecification ;
+    rdfs:label "airbus_a320neo_spec"@en ;
+    rdfs:comment "The specification record for the Airbus A320 Neo drawn from the row with FAA designator A20N in aircraft_data.xlsx (ACD_Data sheet), distinguished from other rows by that FAA designator and by BADA model code Airbus A320-271N."@en ;
+    bfo:DEMO_0000001 ex:airbus_a320neo_model .  # is about
+
+ex:airbus_a320neo_model
+    a owl:NamedIndividual , ex:AircraftModel ;
+    rdfs:label "airbus_a320neo_model"@en ;
+    rdfs:comment "The Airbus A320 Neo aircraft model, identified by FAA model name 'Airbus A320 Neo' and BADA code 'Airbus A320-271N', distinguished from the Airbus A321-111 model of Case 2 by its shorter airframe length (123.3 ft vs. 146 ft) and different BADA code."@en ;
+    ex:hasManufacturer "AIRBUS" ;
+    ex:hasFAAModelName "Airbus A320 Neo" ;
+    ex:hasBADAModelName "Airbus A320-271N" ;
+    ex:hasEngineClass "Jet" ;
+    ex:hasEngineCount "2"^^xsd:integer ;
+    ex:hasLengthFt "123.3"^^xsd:decimal ;
+    ex:hasTailHeightFt "39.6"^^xsd:decimal ;
+    ex:hasAircraftClass "Fixed-wing" .

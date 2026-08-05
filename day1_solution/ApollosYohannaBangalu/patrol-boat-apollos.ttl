@@ -1,0 +1,127 @@
+@prefix ex: <https://example.org/worlds-ontology-ecosystem/day1/> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/worlds-ontology-ecosystem/day1>
+    a owl:Ontology ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    rdfs:label "Day 1 Patrol Boat Exercise"@en ;
+    rdfs:comment "Completed ontology for the Day 1 exercise: patrol boat, act of motion, speed/duration measurement data, and the MovingPatrolBoat defined class."@en .
+
+#################################################################
+# Part 2: Local classes placed under BFO
+#################################################################
+
+ex:PatrolBoat
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000040 ;  # material entity
+    rdfs:label "PatrolBoat"@en ;
+    rdfs:comment "A patrol boat class to be placed beneath BFO material entity."@en .
+
+ex:ActOfMotion
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000015 ;  # process
+    rdfs:label "ActOfMotion"@en ;
+    rdfs:comment "An act of motion class to be placed beneath BFO process."@en .
+
+ex:MeasurementDatum
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000031 ;  # generically dependent continuant
+    rdfs:label "MeasurementDatum"@en ;
+    rdfs:comment "An informational measurement datum to be placed beneath BFO generically dependent continuant. Records the modeling decision that a measurement datum is information, not the process measured."@en .
+
+ex:SpeedMeasurementDatum
+    a owl:Class ;
+    rdfs:subClassOf ex:MeasurementDatum ;
+    rdfs:label "SpeedMeasurementDatum"@en .
+
+ex:DurationMeasurementDatum
+    a owl:Class ;
+    rdfs:subClassOf ex:MeasurementDatum ;
+    rdfs:label "DurationMeasurementDatum"@en .
+
+ex:MeasurementUnit
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000031 ;  # generically dependent continuant
+    rdfs:label "MeasurementUnit"@en ;
+    rdfs:comment "For this exercise, measurement units are treated as informational standards that can be used by measurement data."@en .
+
+#################################################################
+# Part 6: MovingPatrolBoat defined by necessary and sufficient conditions
+#################################################################
+
+ex:MovingPatrolBoat
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            ex:PatrolBoat
+            [ a owl:Restriction ;
+              owl:onProperty bfo:BFO_0000056 ;  # participates in
+              owl:someValuesFrom ex:ActOfMotion ]
+        )
+    ] ;
+    rdfs:label "MovingPatrolBoat"@en ;
+    rdfs:comment "Equivalent To: PatrolBoat and 'participates in' some ActOfMotion."@en .
+
+#################################################################
+# Local properties
+#################################################################
+
+ex:isAbout
+    a owl:ObjectProperty ;
+    rdfs:label "is about"@en .
+
+ex:hasMeasurementUnit
+    a owl:ObjectProperty ;
+    rdfs:label "has measurement unit"@en .
+
+ex:hasDecimalValue
+    a owl:DatatypeProperty ;
+    rdfs:label "has decimal value"@en ;
+    rdfs:range xsd:decimal .
+
+#################################################################
+# Part 3: Individuals with asserted types
+#################################################################
+
+ex:patrol_boat_01
+    a owl:NamedIndividual , ex:PatrolBoat ;
+    rdfs:label "patrol_boat_01"@en ;
+    # Part 4.1
+    bfo:BFO_0000056 ex:motion_01 .  # participates in
+
+ex:motion_01
+    a owl:NamedIndividual , ex:ActOfMotion ;
+    rdfs:label "motion_01"@en .
+
+ex:speed_measurement_01
+    a owl:NamedIndividual , ex:SpeedMeasurementDatum ;
+    rdfs:label "speed_measurement_01"@en ;
+    # Part 4.2
+    ex:isAbout ex:motion_01 ;
+    # Part 4.4
+    ex:hasMeasurementUnit ex:knot ;
+    # Part 5.1
+    ex:hasDecimalValue "12.0"^^xsd:decimal .
+
+ex:duration_measurement_01
+    a owl:NamedIndividual , ex:DurationMeasurementDatum ;
+    rdfs:label "duration_measurement_01"@en ;
+    # Part 4.3
+    ex:isAbout ex:motion_01 ;
+    # Part 4.4
+    ex:hasMeasurementUnit ex:hour ;
+    # Part 5.2
+    ex:hasDecimalValue "1.0"^^xsd:decimal .
+
+ex:knot
+    a owl:NamedIndividual , ex:MeasurementUnit ;
+    rdfs:label "knot"@en .
+
+ex:hour
+    a owl:NamedIndividual , ex:MeasurementUnit ;
+    rdfs:label "hour"@en .

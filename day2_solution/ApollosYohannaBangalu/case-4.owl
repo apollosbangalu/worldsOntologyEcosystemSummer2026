@@ -1,0 +1,159 @@
+@prefix ex: <https://example.org/worlds-ontology-ecosystem/day2/case4#> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/worlds-ontology-ecosystem/day2/case4>
+    a owl:Ontology ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    rdfs:label "Day 2 Case 4: Employment/wage estimates for Aerospace Engineer occupations"@en ;
+    rdfs:comment "Design pattern and OWL encoding for Case 4: the three OCC_TITLE entries mentioning Aerospace Engineer in employment_wage_May_2024.xlsx, and columns A, H, I, K, L."@en .
+
+#################################################################
+# Classes
+#################################################################
+
+ex:OccupationCategory
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000031 ;  # generically dependent continuant
+    rdfs:label "OccupationCategory"@en ;
+    rdfs:comment "A generically dependent continuant that represents a standardized occupational classification category defined by the U.S. Standard Occupational Classification (SOC) system."@en .
+
+ex:EmploymentWageEstimateRecord
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000031 ;  # generically dependent continuant
+    rdfs:label "EmploymentWageEstimateRecord"@en ;
+    rdfs:comment "A generically dependent continuant that is about an occupation category and that carries one national employment/wage estimate published by the U.S. Bureau of Labor Statistics Occupational Employment and Wage Statistics (OEWS) survey for that category."@en .
+
+ex:HighEmploymentEstimate
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            ex:EmploymentWageEstimateRecord
+            [ a owl:Restriction ;
+              owl:onProperty ex:hasTotalEmployment ;
+              owl:someValuesFrom [
+                  a rdfs:Datatype ;
+                  owl:onDatatype xsd:integer ;
+                  owl:withRestrictions ( [ xsd:minInclusive 50000 ] )
+              ] ]
+        )
+    ] ;
+    rdfs:label "HighEmploymentEstimate"@en ;
+    rdfs:comment "An employment/wage estimate record whose recorded total-employment value is at least 50,000, distinguishing occupation categories with large national workforces from smaller ones within this case's dataset. Equivalent To: EmploymentWageEstimateRecord and hasTotalEmployment some xsd:integer[>= 50000]."@en .
+
+#################################################################
+# Data properties (locally created)
+#################################################################
+
+ex:hasAreaCode
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:EmploymentWageEstimateRecord ;
+    rdfs:range xsd:string ;
+    rdfs:label "has area code"@en ;
+    rdfs:comment "A relation that holds between an employment/wage estimate record and a string literal when that string is the BLS area code identifying the geographic area the estimate covers. (column A, AREA)"@en .
+
+ex:hasOwnershipCode
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:EmploymentWageEstimateRecord ;
+    rdfs:range xsd:string ;
+    rdfs:label "has ownership code"@en ;
+    rdfs:comment "A relation that holds between an employment/wage estimate record and a string literal when that string is the BLS ownership-type code identifying which sectors (federal, state, local, private) are covered by the estimate. (column H, OWN_CODE)"@en .
+
+ex:hasOccupationCode
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:EmploymentWageEstimateRecord ;
+    rdfs:range xsd:string ;
+    rdfs:label "has occupation code"@en ;
+    rdfs:comment "A relation that holds between an employment/wage estimate record and a string literal when that string is the SOC or OEWS-specific occupation code the estimate reports on. (column I, OCC_CODE)"@en .
+
+ex:hasOccupationGroupLevel
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:EmploymentWageEstimateRecord ;
+    rdfs:range xsd:string ;
+    rdfs:label "has occupation group level"@en ;
+    rdfs:comment "A relation that holds between an employment/wage estimate record and a string literal when that string names the SOC classification granularity ('broad' or 'detailed') at which the estimate is reported. (column K, O_GROUP)"@en .
+
+ex:hasTotalEmployment
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:EmploymentWageEstimateRecord ;
+    rdfs:range xsd:integer ;
+    rdfs:label "has total employment"@en ;
+    rdfs:comment "A relation that holds between an employment/wage estimate record and an integer literal when that integer is the BLS-estimated total employment, rounded to the nearest ten, for the occupation in the given area and ownership scope. (column L, TOT_EMP)"@en .
+
+ex:hasSOCCode
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:OccupationCategory ;
+    rdfs:range xsd:string ;
+    rdfs:label "has SOC code"@en ;
+    rdfs:comment "A relation that holds between an occupation category and a string literal when that string is the SOC code assigned to the category."@en .
+
+ex:hasSOCTitle
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:OccupationCategory ;
+    rdfs:range xsd:string ;
+    rdfs:label "has SOC title"@en ;
+    rdfs:comment "A relation that holds between an occupation category and a string literal when that string is the official SOC/OEWS title text of the category. (column J, OCC_TITLE, used here only to identify the occupation category each estimate is about, not as one of the required estimate columns)"@en .
+
+#################################################################
+# Individuals
+# Note: "is about" (bfo:DEMO_0000001) is imported from bfo-core+.ttl and
+# already carries its own definition there.
+#################################################################
+
+ex:occ_aerospace_engineers_broad_17_2010
+    a owl:NamedIndividual , ex:OccupationCategory ;
+    rdfs:label "occ_aerospace_engineers_broad_17_2010"@en ;
+    rdfs:comment "The occupation category coded 17-2010, titled 'Aerospace Engineers' at the SOC broad level, that estimate_17_2010 is about; distinguished from occ_aerospace_engineers_detailed_17_2011 by its SOC code and classification level even though both share the title 'Aerospace Engineers'."@en ;
+    ex:hasSOCCode "17-2010" ;
+    ex:hasSOCTitle "Aerospace Engineers" .
+
+ex:occ_aerospace_engineers_detailed_17_2011
+    a owl:NamedIndividual , ex:OccupationCategory ;
+    rdfs:label "occ_aerospace_engineers_detailed_17_2011"@en ;
+    rdfs:comment "The occupation category coded 17-2011, titled 'Aerospace Engineers' at the SOC detailed level, that estimate_17_2011 is about; distinguished from occ_aerospace_engineers_broad_17_2010 by its SOC code and classification level."@en ;
+    ex:hasSOCCode "17-2011" ;
+    ex:hasSOCTitle "Aerospace Engineers" .
+
+ex:occ_aerospace_eng_tech_detailed_17_3021
+    a owl:NamedIndividual , ex:OccupationCategory ;
+    rdfs:label "occ_aerospace_eng_tech_detailed_17_3021"@en ;
+    rdfs:comment "The occupation category coded 17-3021, titled 'Aerospace Engineering and Operations Technologists and Technicians', that estimate_17_3021 is about; distinguished from the two Aerospace Engineers categories by its own SOC code and title."@en ;
+    ex:hasSOCCode "17-3021" ;
+    ex:hasSOCTitle "Aerospace Engineering and Operations Technologists and Technicians" .
+
+ex:estimate_17_2010
+    a owl:NamedIndividual , ex:EmploymentWageEstimateRecord ;
+    rdfs:label "estimate_17_2010"@en ;
+    rdfs:comment "The May 2024 OEWS national employment/wage estimate record for SOC code 17-2010 ('Aerospace Engineers', broad level), reporting an estimated total U.S. employment of 68,440 under ownership scope 1235 (federal, state, and local government and private sector combined); distinguished from estimate_17_2011 only by reporting the broad-level aggregation of the same 68,440 figure."@en ;
+    bfo:DEMO_0000001 ex:occ_aerospace_engineers_broad_17_2010 ;  # is about
+    ex:hasAreaCode "99" ;
+    ex:hasOwnershipCode "1235" ;
+    ex:hasOccupationCode "17-2010" ;
+    ex:hasOccupationGroupLevel "broad" ;
+    ex:hasTotalEmployment "68440"^^xsd:integer .
+
+ex:estimate_17_2011
+    a owl:NamedIndividual , ex:EmploymentWageEstimateRecord ;
+    rdfs:label "estimate_17_2011"@en ;
+    rdfs:comment "The May 2024 OEWS national employment/wage estimate record for SOC code 17-2011 ('Aerospace Engineers', detailed level), reporting an estimated total U.S. employment of 68,440 under ownership scope 1235; distinguished from estimate_17_2010 by its detailed (rather than broad) group level, even though both report the same total-employment figure in this dataset."@en ;
+    bfo:DEMO_0000001 ex:occ_aerospace_engineers_detailed_17_2011 ;  # is about
+    ex:hasAreaCode "99" ;
+    ex:hasOwnershipCode "1235" ;
+    ex:hasOccupationCode "17-2011" ;
+    ex:hasOccupationGroupLevel "detailed" ;
+    ex:hasTotalEmployment "68440"^^xsd:integer .
+
+ex:estimate_17_3021
+    a owl:NamedIndividual , ex:EmploymentWageEstimateRecord ;
+    rdfs:label "estimate_17_3021"@en ;
+    rdfs:comment "The May 2024 OEWS national employment/wage estimate record for SOC code 17-3021 ('Aerospace Engineering and Operations Technologists and Technicians', detailed level), reporting an estimated total U.S. employment of 9,060 under ownership scope 1235; distinguished from the other two estimates by its much smaller total-employment figure, which keeps it out of the HighEmploymentEstimate class the reasoner derives for the other two."@en ;
+    bfo:DEMO_0000001 ex:occ_aerospace_eng_tech_detailed_17_3021 ;  # is about
+    ex:hasAreaCode "99" ;
+    ex:hasOwnershipCode "1235" ;
+    ex:hasOccupationCode "17-3021" ;
+    ex:hasOccupationGroupLevel "detailed" ;
+    ex:hasTotalEmployment "9060"^^xsd:integer .

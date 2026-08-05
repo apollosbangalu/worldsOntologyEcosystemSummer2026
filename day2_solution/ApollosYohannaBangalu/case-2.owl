@@ -1,0 +1,209 @@
+@prefix ex: <https://example.org/worlds-ontology-ecosystem/day2/case2#> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/worlds-ontology-ecosystem/day2/case2>
+    a owl:Ontology ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    rdfs:label "Day 2 Case 2: Airbus A321-111 design speed vs. observed instance performance"@en ;
+    rdfs:comment "Design pattern and OWL encoding for Case 2: the Airbus A321-111's designed maximum approach speed of 142 knots versus a monitored aircraft instance's average of 139 knots over five approaches, per the exercise prompt."@en .
+
+#################################################################
+# Classes
+#################################################################
+
+ex:AircraftModel
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000031 ;  # generically dependent continuant
+    rdfs:label "AircraftModel"@en ;
+    rdfs:comment "A generically dependent continuant that represents a standardized manufacturer-and-model aircraft design and that carries the physical and configuration characteristics common to every aircraft built to that design, independently of any single airframe."@en .
+
+ex:Aircraft
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000040 ;  # material entity
+    rdfs:label "Aircraft"@en ;
+    rdfs:comment "A material entity that is a fixed-wing or rotary-wing craft designed for atmospheric flight and that has been manufactured according to a particular aircraft model design."@en .
+
+ex:MeasurementUnit
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000031 ;  # generically dependent continuant
+    rdfs:label "MeasurementUnit"@en ;
+    rdfs:comment "A generically dependent continuant that represents a standardized unit against which a measurement datum's decimal value is expressed."@en .
+
+ex:MeasurementDatum
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000031 ;  # generically dependent continuant
+    rdfs:label "MeasurementDatum"@en ;
+    rdfs:comment "A generically dependent continuant that is about some entity and that carries a decimal value obtained through measurement or design specification of a property of that entity, expressed in a stated unit."@en .
+
+ex:DesignedMaximumApproachSpeedDatum
+    a owl:Class ;
+    rdfs:subClassOf ex:MeasurementDatum ;
+    rdfs:label "DesignedMaximumApproachSpeedDatum"@en ;
+    rdfs:comment "A measurement datum that is about an aircraft model and that specifies the maximum approach speed, in knots, designed for that model by its manufacturer, distinguishing a type-level design specification from an instance-level observed measurement."@en .
+
+ex:AverageApproachSpeedDatum
+    a owl:Class ;
+    rdfs:subClassOf ex:MeasurementDatum ;
+    rdfs:label "AverageApproachSpeedDatum"@en ;
+    rdfs:comment "A measurement datum that is about an approach campaign and that specifies the arithmetic mean of the maximum approach speeds observed across every approach process in that campaign, in knots."@en .
+
+ex:ApproachProcess
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000015 ;  # process
+    rdfs:label "ApproachProcess"@en ;
+    rdfs:comment "A process that is a fixed-wing aircraft's controlled descent and approach toward a runway in preparation for landing, in which the aircraft is a participant."@en .
+
+ex:ApproachCampaign
+    a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000015 ;  # process
+    rdfs:label "ApproachCampaign"@en ;
+    rdfs:comment "A process that has two or more approach processes as occurrent parts and that represents the set of approaches over which an aggregate performance measurement, such as an average speed, is computed."@en .
+
+ex:MonitoredAircraft
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            ex:Aircraft
+            [ a owl:Restriction ;
+              owl:onProperty bfo:BFO_0000056 ;  # participates in
+              owl:someValuesFrom ex:ApproachProcess ]
+        )
+    ] ;
+    rdfs:label "MonitoredAircraft"@en ;
+    rdfs:comment "An aircraft that participates in at least one approach process, distinguishing aircraft under active flight-performance observation from aircraft considered only at the design-specification (model) level. Equivalent To: Aircraft and 'participates in' some ApproachProcess."@en .
+
+#################################################################
+# Object properties (locally created; "is about", "participates in",
+# and "has occurrent part" are imported from bfo-core+.ttl and already
+# carry their own definitions there)
+#################################################################
+
+ex:conformsToModel
+    a owl:ObjectProperty ;
+    rdfs:domain ex:Aircraft ;
+    rdfs:range ex:AircraftModel ;
+    rdfs:label "conforms to model"@en ;
+    rdfs:comment "A relation that holds between an aircraft and an aircraft model when the aircraft was manufactured according to the design specified by that model."@en .
+
+#################################################################
+# Data properties (locally created)
+#################################################################
+
+ex:hasFAAModelName
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:AircraftModel ;
+    rdfs:range xsd:string ;
+    rdfs:label "has FAA model name"@en ;
+    rdfs:comment "A relation that holds between an aircraft model and a string literal when that string is the aircraft model name assigned to that model by the FAA."@en .
+
+ex:hasBADAModelName
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:AircraftModel ;
+    rdfs:range xsd:string ;
+    rdfs:label "has BADA model name"@en ;
+    rdfs:comment "A relation that holds between an aircraft model and a string literal when that string is the aircraft model name assigned to that model in Eurocontrol's Base of Aircraft Data (BADA) database."@en .
+
+ex:hasDecimalValue
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:MeasurementDatum ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "has decimal value"@en ;
+    rdfs:comment "A relation that holds between a measurement datum and a decimal literal when that literal is the numeric value the datum records."@en .
+
+ex:hasMeasurementUnit
+    a owl:ObjectProperty ;
+    rdfs:domain ex:MeasurementDatum ;
+    rdfs:range ex:MeasurementUnit ;
+    rdfs:label "has measurement unit"@en ;
+    rdfs:comment "A relation that holds between a measurement datum and a measurement unit when the datum's decimal value is expressed in that unit."@en .
+
+ex:hasSampleSize
+    a owl:DatatypeProperty ;
+    rdfs:domain ex:MeasurementDatum ;
+    rdfs:range xsd:integer ;
+    rdfs:label "has sample size"@en ;
+    rdfs:comment "A relation that holds between a measurement datum and a non-negative integer literal when that integer is the number of individual observations aggregated to produce the datum's value."@en .
+
+#################################################################
+# Individuals
+#################################################################
+
+ex:a321_111_model
+    a owl:NamedIndividual , ex:AircraftModel ;
+    rdfs:label "a321_111_model"@en ;
+    rdfs:comment "The Airbus A321-111 aircraft model (BADA code Airbus A321-111, FAA model name Airbus A321), the model whose designed maximum approach speed this case examines."@en ;
+    ex:hasFAAModelName "Airbus A321" ;
+    ex:hasBADAModelName "Airbus A321-111" .
+
+ex:knot
+    a owl:NamedIndividual , ex:MeasurementUnit ;
+    rdfs:label "knot"@en ;
+    rdfs:comment "The measurement unit 'knot' (nautical mile per hour), used to express both the design and the observed approach speeds in this case."@en .
+
+ex:design_max_approach_speed_a321_111
+    a owl:NamedIndividual , ex:DesignedMaximumApproachSpeedDatum ;
+    rdfs:label "design_max_approach_speed_a321_111"@en ;
+    rdfs:comment "The design-specification datum recording the Airbus A321-111's manufacturer-designed maximum approach speed of 142 knots, as published in aircraft_data.xlsx (column O, Approach_Speed_maximum_knot); distinguished from avg_speed_campaign_01 by being a type-level design value rather than an instance-level observation."@en ;
+    bfo:DEMO_0000001 ex:a321_111_model ;  # is about
+    ex:hasDecimalValue "142.0"^^xsd:decimal ;
+    ex:hasMeasurementUnit ex:knot .
+
+ex:a321_instance_01
+    a owl:NamedIndividual , ex:Aircraft ;
+    rdfs:label "a321_instance_01"@en ;
+    rdfs:comment "A hypothetical physical Airbus A321-111 airframe, introduced by the Case 2 exercise prompt, that conforms to the Airbus A321-111 model and that performed the five monitored approaches in this case."@en ;
+    ex:conformsToModel ex:a321_111_model ;
+    bfo:BFO_0000056 ex:approach_01 ;  # participates in
+    bfo:BFO_0000056 ex:approach_02 ;
+    bfo:BFO_0000056 ex:approach_03 ;
+    bfo:BFO_0000056 ex:approach_04 ;
+    bfo:BFO_0000056 ex:approach_05 .
+
+ex:approach_01
+    a owl:NamedIndividual , ex:ApproachProcess ;
+    rdfs:label "approach_01"@en ;
+    rdfs:comment "One of the five monitored approach processes performed by aircraft instance a321_instance_01, introduced by the Case 2 exercise prompt; distinguished from its four siblings only by being a distinct occurrence within the sampled campaign (the prompt reports only the aggregate, not per-approach speeds)."@en .
+
+ex:approach_02
+    a owl:NamedIndividual , ex:ApproachProcess ;
+    rdfs:label "approach_02"@en ;
+    rdfs:comment "One of the five monitored approach processes performed by aircraft instance a321_instance_01; see approach_01 for the shared rationale distinguishing the five approaches."@en .
+
+ex:approach_03
+    a owl:NamedIndividual , ex:ApproachProcess ;
+    rdfs:label "approach_03"@en ;
+    rdfs:comment "One of the five monitored approach processes performed by aircraft instance a321_instance_01; see approach_01 for the shared rationale distinguishing the five approaches."@en .
+
+ex:approach_04
+    a owl:NamedIndividual , ex:ApproachProcess ;
+    rdfs:label "approach_04"@en ;
+    rdfs:comment "One of the five monitored approach processes performed by aircraft instance a321_instance_01; see approach_01 for the shared rationale distinguishing the five approaches."@en .
+
+ex:approach_05
+    a owl:NamedIndividual , ex:ApproachProcess ;
+    rdfs:label "approach_05"@en ;
+    rdfs:comment "One of the five monitored approach processes performed by aircraft instance a321_instance_01; see approach_01 for the shared rationale distinguishing the five approaches."@en .
+
+ex:approach_campaign_01
+    a owl:NamedIndividual , ex:ApproachCampaign ;
+    rdfs:label "approach_campaign_01"@en ;
+    rdfs:comment "The aggregate process comprising the five approaches performed by a321_instance_01, over which the average approach speed in this case was computed."@en ;
+    bfo:BFO_0000117 ex:approach_01 ;  # has occurrent part
+    bfo:BFO_0000117 ex:approach_02 ;
+    bfo:BFO_0000117 ex:approach_03 ;
+    bfo:BFO_0000117 ex:approach_04 ;
+    bfo:BFO_0000117 ex:approach_05 .
+
+ex:avg_speed_campaign_01
+    a owl:NamedIndividual , ex:AverageApproachSpeedDatum ;
+    rdfs:label "avg_speed_campaign_01"@en ;
+    rdfs:comment "The datum recording the average of the five approach-speed observations for a321_instance_01's approach campaign: 139 knots, 3 knots below the Airbus A321-111's design maximum of 142 knots, as stated in the Case 2 exercise prompt. This 3-knot gap is a documentation-level fact recorded here for human reference; it is not something an OWL DL reasoner computes, since plain OWL DL does not perform arithmetic comparison between two asserted literals."@en ;
+    bfo:DEMO_0000001 ex:approach_campaign_01 ;  # is about
+    ex:hasDecimalValue "139.0"^^xsd:decimal ;
+    ex:hasMeasurementUnit ex:knot ;
+    ex:hasSampleSize "5"^^xsd:integer .
