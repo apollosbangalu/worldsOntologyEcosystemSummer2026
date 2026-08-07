@@ -1,0 +1,297 @@
+    @prefix : <https://apollos.example.org/day4/zebra-apollos#> .
+    @prefix owl: <http://www.w3.org/2002/07/owl#> .
+    @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+    @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+    @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+    <https://apollos.example.org/day4/zebra-apollos/round-4> a owl:Ontology ;
+        rdfs:label "Zebra Puzzle (unmasked), staged round 4"@en ;
+        :activeRound "4"^^xsd:nonNegativeInteger ;
+        rdfs:comment "Day 4 Exercise A: hand-built Zebra Puzzle ontology, exercise-instructions.md Part 5."@en .
+
+    :activeRound a owl:AnnotationProperty .
+    :axiomId a owl:AnnotationProperty .
+    :clueRound a owl:AnnotationProperty .
+    :clueText a owl:AnnotationProperty .
+    :sourceClue a owl:AnnotationProperty .
+    :ClueRecord a owl:Class .
+
+    :House a owl:Class ;
+        owl:equivalentClass [ a owl:Class ; owl:oneOf ( :House1 :House2 :House3 :House4 :House5 ) ] ;
+        rdfs:subClassOf
+            [ a owl:Restriction ; owl:onProperty :hasResident ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Nationality ],
+            [ a owl:Restriction ; owl:onProperty :hasColor ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Color ],
+            [ a owl:Restriction ; owl:onProperty :hasDrink ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Beverage ],
+            [ a owl:Restriction ; owl:onProperty :hasPet ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Pet ],
+            [ a owl:Restriction ; owl:onProperty :hasSmoke ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :CigaretteBrand ] .
+
+    :Nationality a owl:Class ;
+        owl:equivalentClass [ a owl:Class ; owl:oneOf ( :Englishman :Spaniard :Ukrainian :Norwegian :Japanese ) ] ;
+        rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :livesIn ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :House ] .
+    :Color a owl:Class ;
+        owl:equivalentClass [ a owl:Class ; owl:oneOf ( :Red :Green :Ivory :Yellow :Blue ) ] ;
+        rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :colorOf ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :House ] .
+    :Beverage a owl:Class ;
+        owl:equivalentClass [ a owl:Class ; owl:oneOf ( :Coffee :Tea :Milk :OrangeJuice :Water ) ] ;
+        rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :drinkOf ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :House ] .
+    :Pet a owl:Class ;
+        owl:equivalentClass [ a owl:Class ; owl:oneOf ( :Dog :Snails :Fox :Horse :Zebra ) ] ;
+        rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :petOf ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :House ] .
+    :CigaretteBrand a owl:Class ;
+        owl:equivalentClass [ a owl:Class ; owl:oneOf ( :OldGold :Kools :Chesterfields :LuckyStrike :Parliaments ) ] ;
+        rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :smokeOf ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :House ] .
+
+    [] a owl:AllDisjointClasses ; owl:members ( :House :Nationality :Color :Beverage :Pet :CigaretteBrand ) .
+
+    :livesIn a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ; rdfs:domain :Nationality ; rdfs:range :House ; owl:inverseOf :hasResident .
+    :hasResident a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ; rdfs:domain :House ; rdfs:range :Nationality .
+    :colorOf a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ; rdfs:domain :Color ; rdfs:range :House ; owl:inverseOf :hasColor .
+    :hasColor a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ; rdfs:domain :House ; rdfs:range :Color .
+    :drinkOf a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ; rdfs:domain :Beverage ; rdfs:range :House ; owl:inverseOf :hasDrink .
+    :hasDrink a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ; rdfs:domain :House ; rdfs:range :Beverage .
+    :petOf a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ; rdfs:domain :Pet ; rdfs:range :House ; owl:inverseOf :hasPet .
+    :hasPet a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ; rdfs:domain :House ; rdfs:range :Pet .
+    :smokeOf a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ; rdfs:domain :CigaretteBrand ; rdfs:range :House ; owl:inverseOf :hasSmoke .
+    :hasSmoke a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ; rdfs:domain :House ; rdfs:range :CigaretteBrand .
+    :nextTo a owl:ObjectProperty, owl:SymmetricProperty, owl:IrreflexiveProperty ; rdfs:domain :House ; rdfs:range :House .
+    :immediatelyRightOf a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty, owl:IrreflexiveProperty, owl:AsymmetricProperty ; rdfs:domain :House ; rdfs:range :House .
+
+    :House1 a owl:NamedIndividual, :House .
+:House2 a owl:NamedIndividual, :House .
+:House3 a owl:NamedIndividual, :House .
+:House4 a owl:NamedIndividual, :House .
+:House5 a owl:NamedIndividual, :House .
+    :Englishman a owl:NamedIndividual, :Nationality .
+:Spaniard a owl:NamedIndividual, :Nationality .
+:Ukrainian a owl:NamedIndividual, :Nationality .
+:Norwegian a owl:NamedIndividual, :Nationality .
+:Japanese a owl:NamedIndividual, :Nationality .
+    :Red a owl:NamedIndividual, :Color .
+:Green a owl:NamedIndividual, :Color .
+:Ivory a owl:NamedIndividual, :Color .
+:Yellow a owl:NamedIndividual, :Color .
+:Blue a owl:NamedIndividual, :Color .
+    :Coffee a owl:NamedIndividual, :Beverage .
+:Tea a owl:NamedIndividual, :Beverage .
+:Milk a owl:NamedIndividual, :Beverage .
+:OrangeJuice a owl:NamedIndividual, :Beverage .
+:Water a owl:NamedIndividual, :Beverage .
+    :Dog a owl:NamedIndividual, :Pet .
+:Snails a owl:NamedIndividual, :Pet .
+:Fox a owl:NamedIndividual, :Pet .
+:Horse a owl:NamedIndividual, :Pet .
+:Zebra a owl:NamedIndividual, :Pet .
+    :OldGold a owl:NamedIndividual, :CigaretteBrand .
+:Kools a owl:NamedIndividual, :CigaretteBrand .
+:Chesterfields a owl:NamedIndividual, :CigaretteBrand .
+:LuckyStrike a owl:NamedIndividual, :CigaretteBrand .
+:Parliaments a owl:NamedIndividual, :CigaretteBrand .
+
+    [] a owl:AllDifferent ; owl:distinctMembers ( :House1 :House2 :House3 :House4 :House5 ) .
+    [] a owl:AllDifferent ; owl:distinctMembers ( :Englishman :Spaniard :Ukrainian :Norwegian :Japanese ) .
+    [] a owl:AllDifferent ; owl:distinctMembers ( :Red :Green :Ivory :Yellow :Blue ) .
+    [] a owl:AllDifferent ; owl:distinctMembers ( :Coffee :Tea :Milk :OrangeJuice :Water ) .
+    [] a owl:AllDifferent ; owl:distinctMembers ( :Dog :Snails :Fox :Horse :Zebra ) .
+    [] a owl:AllDifferent ; owl:distinctMembers ( :OldGold :Kools :Chesterfields :LuckyStrike :Parliaments ) .
+
+    :House1 :nextTo :House2 .
+    :House2 :nextTo :House1, :House3 ; :immediatelyRightOf :House1 .
+    :House3 :nextTo :House2, :House4 ; :immediatelyRightOf :House2 .
+    :House4 :nextTo :House3, :House5 ; :immediatelyRightOf :House3 .
+    :House5 :nextTo :House4 ; :immediatelyRightOf :House4 .
+
+# Close the spatial relations under OWL's open-world semantics.
+:House1 rdf:type
+    [ a owl:Restriction ;
+      owl:onProperty :nextTo ;
+      owl:allValuesFrom [ a owl:Class ; owl:oneOf ( :House2 ) ] ],
+    [ a owl:Restriction ;
+      owl:onProperty :immediatelyRightOf ;
+      owl:maxCardinality "0"^^xsd:nonNegativeInteger ] .
+
+:House2 rdf:type
+    [ a owl:Restriction ;
+      owl:onProperty :nextTo ;
+      owl:allValuesFrom [ a owl:Class ; owl:oneOf ( :House1 :House3 ) ] ],
+    [ a owl:Restriction ;
+      owl:onProperty :immediatelyRightOf ;
+      owl:allValuesFrom [ a owl:Class ; owl:oneOf ( :House1 ) ] ] .
+
+:House3 rdf:type
+    [ a owl:Restriction ;
+      owl:onProperty :nextTo ;
+      owl:allValuesFrom [ a owl:Class ; owl:oneOf ( :House2 :House4 ) ] ],
+    [ a owl:Restriction ;
+      owl:onProperty :immediatelyRightOf ;
+      owl:allValuesFrom [ a owl:Class ; owl:oneOf ( :House2 ) ] ] .
+
+:House4 rdf:type
+    [ a owl:Restriction ;
+      owl:onProperty :nextTo ;
+      owl:allValuesFrom [ a owl:Class ; owl:oneOf ( :House3 :House5 ) ] ],
+    [ a owl:Restriction ;
+      owl:onProperty :immediatelyRightOf ;
+      owl:allValuesFrom [ a owl:Class ; owl:oneOf ( :House3 ) ] ] .
+
+:House5 rdf:type
+    [ a owl:Restriction ;
+      owl:onProperty :nextTo ;
+      owl:allValuesFrom [ a owl:Class ; owl:oneOf ( :House4 ) ] ],
+    [ a owl:Restriction ;
+      owl:onProperty :immediatelyRightOf ;
+      owl:allValuesFrom [ a owl:Class ; owl:oneOf ( :House4 ) ] ] .
+
+# Active clue records and logical encodings
+:Z02 a :ClueRecord ; :axiomId "Z02" ; :clueRound "1"^^xsd:nonNegativeInteger ; :clueText "The Englishman lives in the red house." ; :sourceClue "Clue 2 of exercise-instructions.md Part 1." .
+:Englishman rdf:type [
+    a owl:Restriction ;
+    owl:onProperty :livesIn ;
+    owl:someValuesFrom [
+        a owl:Restriction ;
+        owl:onProperty :hasColor ;
+        owl:hasValue :Red
+    ]
+] .
+
+:Z03 a :ClueRecord ; :axiomId "Z03" ; :clueRound "1"^^xsd:nonNegativeInteger ; :clueText "The Spaniard owns the dog." ; :sourceClue "Clue 3 of exercise-instructions.md Part 1." .
+:Spaniard rdf:type [
+    a owl:Restriction ;
+    owl:onProperty :livesIn ;
+    owl:someValuesFrom [
+        a owl:Restriction ;
+        owl:onProperty :hasPet ;
+        owl:hasValue :Dog
+    ]
+] .
+
+:Z04 a :ClueRecord ; :axiomId "Z04" ; :clueRound "1"^^xsd:nonNegativeInteger ; :clueText "Coffee is drunk in the green house." ; :sourceClue "Clue 4 of exercise-instructions.md Part 1." .
+:Coffee rdf:type [
+    a owl:Restriction ;
+    owl:onProperty :drinkOf ;
+    owl:someValuesFrom [
+        a owl:Restriction ;
+        owl:onProperty :hasColor ;
+        owl:hasValue :Green
+    ]
+] .
+
+:Z05 a :ClueRecord ; :axiomId "Z05" ; :clueRound "1"^^xsd:nonNegativeInteger ; :clueText "The Ukrainian drinks tea." ; :sourceClue "Clue 5 of exercise-instructions.md Part 1." .
+:Ukrainian rdf:type [
+    a owl:Restriction ;
+    owl:onProperty :livesIn ;
+    owl:someValuesFrom [
+        a owl:Restriction ;
+        owl:onProperty :hasDrink ;
+        owl:hasValue :Tea
+    ]
+] .
+
+:Z06 a :ClueRecord ; :axiomId "Z06" ; :clueRound "2"^^xsd:nonNegativeInteger ; :clueText "The green house is immediately to the right of the ivory house." ; :sourceClue "Clue 6 of exercise-instructions.md Part 3." .
+:Green rdf:type [
+    a owl:Restriction ;
+    owl:onProperty :colorOf ;
+    owl:someValuesFrom [
+        a owl:Restriction ;
+        owl:onProperty :immediatelyRightOf ;
+        owl:someValuesFrom [
+            a owl:Restriction ;
+            owl:onProperty :hasColor ;
+            owl:hasValue :Ivory
+        ]
+    ]
+] .
+
+:Z07 a :ClueRecord ; :axiomId "Z07" ; :clueRound "2"^^xsd:nonNegativeInteger ; :clueText "The Old Gold smoker owns snails." ; :sourceClue "Clue 7 of exercise-instructions.md Part 3." .
+:OldGold rdf:type [
+    a owl:Restriction ;
+    owl:onProperty :smokeOf ;
+    owl:someValuesFrom [
+        a owl:Restriction ;
+        owl:onProperty :hasPet ;
+        owl:hasValue :Snails
+    ]
+] .
+
+:Z08 a :ClueRecord ; :axiomId "Z08" ; :clueRound "2"^^xsd:nonNegativeInteger ; :clueText "Kools are smoked in the yellow house." ; :sourceClue "Clue 8 of exercise-instructions.md Part 3." .
+:Kools rdf:type [
+    a owl:Restriction ;
+    owl:onProperty :smokeOf ;
+    owl:someValuesFrom [
+        a owl:Restriction ;
+        owl:onProperty :hasColor ;
+        owl:hasValue :Yellow
+    ]
+] .
+
+:Z09 a :ClueRecord ; :axiomId "Z09" ; :clueRound "3"^^xsd:nonNegativeInteger ; :clueText "Milk is drunk in the middle house." ; :sourceClue "Clue 9 of exercise-instructions.md Part 4." .
+:Milk :drinkOf :House3 .
+
+:Z10 a :ClueRecord ; :axiomId "Z10" ; :clueRound "3"^^xsd:nonNegativeInteger ; :clueText "The Norwegian lives in the first house." ; :sourceClue "Clue 10 of exercise-instructions.md Part 4." .
+:Norwegian :livesIn :House1 .
+
+:Z11 a :ClueRecord ; :axiomId "Z11" ; :clueRound "3"^^xsd:nonNegativeInteger ; :clueText "The person who smokes Chesterfields lives next to the person who owns the fox." ; :sourceClue "Clue 11 of exercise-instructions.md Part 4." .
+:Chesterfields rdf:type [
+    a owl:Restriction ;
+    owl:onProperty :smokeOf ;
+    owl:someValuesFrom [
+        a owl:Restriction ;
+        owl:onProperty :nextTo ;
+        owl:someValuesFrom [
+            a owl:Restriction ;
+            owl:onProperty :hasPet ;
+            owl:hasValue :Fox
+        ]
+    ]
+] .
+
+:Z12 a :ClueRecord ; :axiomId "Z12" ; :clueRound "4"^^xsd:nonNegativeInteger ; :clueText "Kools are smoked in a house next to the house where the horse is kept." ; :sourceClue "Clue 12 of exercise-instructions.md Part 5." .
+:Kools rdf:type [
+    a owl:Restriction ;
+    owl:onProperty :smokeOf ;
+    owl:someValuesFrom [
+        a owl:Restriction ;
+        owl:onProperty :nextTo ;
+        owl:someValuesFrom [
+            a owl:Restriction ;
+            owl:onProperty :hasPet ;
+            owl:hasValue :Horse
+        ]
+    ]
+] .
+
+:Z13 a :ClueRecord ; :axiomId "Z13" ; :clueRound "4"^^xsd:nonNegativeInteger ; :clueText "The Lucky Strike smoker drinks orange juice." ; :sourceClue "Clue 13 of exercise-instructions.md Part 5." .
+:LuckyStrike rdf:type [
+    a owl:Restriction ;
+    owl:onProperty :smokeOf ;
+    owl:someValuesFrom [
+        a owl:Restriction ;
+        owl:onProperty :hasDrink ;
+        owl:hasValue :OrangeJuice
+    ]
+] .
+
+:Z14 a :ClueRecord ; :axiomId "Z14" ; :clueRound "4"^^xsd:nonNegativeInteger ; :clueText "The Japanese person smokes Parliaments." ; :sourceClue "Clue 14 of exercise-instructions.md Part 5." .
+:Japanese rdf:type [
+    a owl:Restriction ;
+    owl:onProperty :livesIn ;
+    owl:someValuesFrom [
+        a owl:Restriction ;
+        owl:onProperty :hasSmoke ;
+        owl:hasValue :Parliaments
+    ]
+] .
+
+:Z15 a :ClueRecord ; :axiomId "Z15" ; :clueRound "4"^^xsd:nonNegativeInteger ; :clueText "The Norwegian lives next to the blue house." ; :sourceClue "Clue 15 of exercise-instructions.md Part 5." .
+:Norwegian rdf:type [
+    a owl:Restriction ;
+    owl:onProperty :livesIn ;
+    owl:someValuesFrom [
+        a owl:Restriction ;
+        owl:onProperty :nextTo ;
+        owl:someValuesFrom [
+            a owl:Restriction ;
+            owl:onProperty :hasColor ;
+            owl:hasValue :Blue
+        ]
+    ]
+] .
